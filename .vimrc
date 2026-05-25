@@ -83,8 +83,37 @@ nnoremap <leader>nl :nohlsearch<CR>
 vnoremap < <gv
 vnoremap > >gv
 
-nnoremap <leader>e :Lex<CR>
 
 " ========== Native fuzzy find (replaces fzf/ctrlp) ==========
 set path+=**                  " Recursive :find search
 set wildignore+=*/node_modules/*,*/.git/*,*.pyc,*.o
+
+" ========== Bufferline ==========
+set showtabline=2
+set hidden                  " 允许切走未保存的 buffer
+
+hi TabLineSel  ctermfg=black ctermbg=yellow
+hi TabLine     ctermfg=gray  ctermbg=darkgray
+hi TabLineFill ctermbg=darkgray
+
+function! MyBufferline()
+  let s = ''
+  let current = bufnr('%')
+  for bnr in range(1, bufnr('$'))
+    if buflisted(bnr) && getbufvar(bnr, '&filetype') !~# 'netrw\|qf\|help'
+      let name = bufname(bnr)
+      let name = empty(name) ? '[No Name]' : fnamemodify(name, ':t')
+      let flag = getbufvar(bnr, '&modified') ? ' +' : ''
+      let hl = (bnr == current) ? '%#TabLineSel#' : '%#TabLine#'
+      let s .= hl . ' ' . bnr . ':' . name . flag . ' '
+    endif
+  endfor
+  let s .= '%#TabLineFill#'
+  return s
+endfunction
+set tabline=%!MyBufferline()
+
+" 操作快捷键
+for i in range(1, 9)
+  execute 'nnoremap <silent> <leader>' . i . ' :' . i . 'b<CR>'
+endfor
